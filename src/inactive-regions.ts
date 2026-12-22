@@ -50,7 +50,9 @@ export class InactiveRegionsFeature implements vscodelc.StaticFeature {
     const serverCapabilities: vscodelc.ServerCapabilities&
         {inactiveRegionsProvider?: any} = capabilities;
     if (serverCapabilities.inactiveRegionsProvider) {
-      this.updateDecorationType().catch(err => console.error('Failed to create inactive regions decoration type', err));
+      this.updateDecorationType().catch(
+          err => console.error(
+              'Failed to create inactive regions decoration type', err));
       this.context.subscriptions.push(
           vscode.window.onDidChangeVisibleTextEditors(async (editors) => {
             if (!this.decorationType) {
@@ -92,20 +94,26 @@ export class InactiveRegionsFeature implements vscodelc.StaticFeature {
   }
 
   async updateDecorationType() {
-    this.decorationType?.dispose();
+    let next: vscode.TextEditorDecorationType;
     if (await config.get<boolean>('inactiveRegions.useBackgroundHighlight')) {
-      this.decorationType = vscode.window.createTextEditorDecorationType({
+      next = vscode.window.createTextEditorDecorationType({
         isWholeLine: true,
         backgroundColor:
             new vscode.ThemeColor('clangd.inactiveRegions.background'),
       });
     } else {
-      this.decorationType = vscode.window.createTextEditorDecorationType({
+      next = vscode.window.createTextEditorDecorationType({
         isWholeLine: true,
         opacity:
             (await config.get<number>('inactiveRegions.opacity')).toString()
       });
     }
+
+    // Read the previous type after the awaits so overlapping calls never leak
+    // one
+    const previous = this.decorationType;
+    this.decorationType = next;
+    previous?.dispose();
   }
 
   applyHighlights(filePath: string) {
