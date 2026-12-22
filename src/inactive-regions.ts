@@ -50,7 +50,7 @@ export class InactiveRegionsFeature implements vscodelc.StaticFeature {
     const serverCapabilities: vscodelc.ServerCapabilities&
         {inactiveRegionsProvider?: any} = capabilities;
     if (serverCapabilities.inactiveRegionsProvider) {
-      this.updateDecorationType();
+      this.updateDecorationType().catch(err => console.error('Failed to create inactive regions decoration type', err));
       this.context.subscriptions.push(
           vscode.window.onDidChangeVisibleTextEditors(async (editors) => {
             if (!this.decorationType) {
